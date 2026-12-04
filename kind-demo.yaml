@@ -1,0 +1,32 @@
+# kind cluster config for the Kubernetes deployment demo.
+#
+# Two settings here are REQUIRED for the Ingress demo; a default
+# `kind create cluster` will not work:
+#
+#   node-labels: ingress-ready=true
+#       The nodeSelector the nginx ingress controller Pod requires.
+#       Without it the controller Pod stays Pending forever.
+#
+#   extraPortMappings 80/443
+#       Publishes the node's 80/443 onto the host, so http://kube-demo.local
+#       on your Mac reaches the controller inside the cluster.
+#
+# Usage:
+#   kind create cluster --name kube-demo-class --config kind/kind-demo.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP
